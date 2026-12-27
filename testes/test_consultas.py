@@ -116,3 +116,10 @@ def test_atraso_mensal(con):
     df = consultar(con, "07_atraso_mensal.sql")
     assert df["atrasados_pct"].tolist() == [0.0, 50.0]
     assert df["prazo_real_mediana"].tolist() == [5.0, 11.0]
+
+
+def test_vendedores_pequenos(con):
+    df = consultar(con, "08_vendedores.sql")
+    assert df["faixa"].tolist() == ["0. Menos de 50 pedidos"]
+    assert df["vendedores"].iloc[0] == 2
+    assert df["receita_pct"].iloc[0] == 100.0

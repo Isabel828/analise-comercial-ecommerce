@@ -2,9 +2,9 @@
 
 **Diagnóstico de vendas, entrega e retenção de um marketplace brasileiro com SQL, Python e Power BI**
 
-`Python 3.12` · `SQL (DuckDB)` · `pandas` · `matplotlib` · `Power BI` · `9 testes automatizados`
+`Python 3.12` · `SQL (DuckDB)` · `pandas` · `matplotlib` · `Power BI` · `10 testes automatizados`
 
-Análise de 96 mil pedidos reais da Olist, de janeiro de 2017 a agosto de 2018. As consultas SQL respondem a sete perguntas de negócio, o Python trata os dados e gera os gráficos, e as tabelas saem em modelo estrela para um painel no Power BI. Cada resultado termina em uma recomendação.
+Análise de 96 mil pedidos reais da Olist, de janeiro de 2017 a agosto de 2018. As consultas SQL respondem a oito perguntas de negócio, o Python trata os dados e gera os gráficos, e as tabelas saem em modelo estrela para um painel no Power BI. Cada resultado termina em uma recomendação.
 
 <img src="graficos/atraso_avaliacao.png" alt="Nota média dos clientes por faixa de atraso na entrega" width="820">
 
@@ -45,7 +45,8 @@ Um marketplace cresce rápido e precisa saber onde agir: de onde vem a receita, 
 5. **Quase ninguém volta a comprar.** 97% dos clientes fizeram um único pedido no período.
 6. **Parcelamento acompanha os pedidos maiores.** Pedidos no crédito em 6 vezes ou mais têm ticket médio de R$ 272,51, contra R$ 82,49 no crédito à vista.
 7. **O atraso dispara nos meses de pico.** Na média, 6,8% dos pedidos atrasam, mas a taxa chegou a 12,4% em nov/2017 (Black Friday) e a 14,1% e 19,0% em fev e mar/2018. O prazo prometido tem folga (mediana de 23 a 25 dias, contra 10 a 14 dias reais), e mesmo assim não segurou os picos.
-8. **A receita é concentrada.** As 10 maiores categorias somam 62,5% da receita. Cama, mesa e banho é a 3ª maior e tem uma das notas mais baixas entre as grandes (3,90).
+8. **Poucos vendedores fazem a maior parte da receita, e alguns puxam a nota para baixo.** Os 424 vendedores com 50 pedidos ou mais (14% dos que venderam) respondem por 68,1% da receita. Entre eles, 20 têm nota média abaixo de 3,5, somam R$ 470 mil em vendas e atrasam 13,2% dos pedidos, contra 5,4% dos vendedores com nota entre 4,0 e 4,5.
+9. **A receita é concentrada.** As 10 maiores categorias somam 62,5% da receita. Cama, mesa e banho é a 3ª maior e tem uma das notas mais baixas entre as grandes (3,90).
 
 <img src="graficos/receita_mensal.png" alt="Receita mensal de janeiro de 2017 a agosto de 2018" width="820">
 
@@ -62,10 +63,11 @@ Um marketplace cresce rápido e precisa saber onde agir: de onde vem a receita, 
 | 1 | Revisar a operação logística do RJ (transportadoras, prazos e rotas) | 23% dos atrasos vêm de um estado com 12,8% dos pedidos |
 | 2 | Avisar o cliente antes da data prevista quando o pedido estiver em risco de atraso | A nota cai a cada faixa de atraso; atraso de até 3 dias já leva a nota para 3,28 |
 | 3 | Reforçar a logística e alongar o prazo prometido antes de datas de pico, como a Black Friday | Atraso de 12,4% em nov/2017 e de até 19,0% em mar/2018, contra 6,8% na média |
-| 4 | Criar uma ação de segunda compra (cupom ou frete grátis no pedido seguinte) | Só 3% dos clientes voltam; a receita depende quase toda de clientes novos |
-| 5 | Avaliar centros de distribuição ou frete subsidiado no Norte e no Nordeste | Frete acima de 24% do valor dos produtos em vários estados da região |
-| 6 | Destacar o parcelamento em produtos de maior valor | Ticket médio 3,3 vezes maior no crédito em 6x ou mais |
-| 7 | Investigar as avaliações de cama, mesa e banho | Categoria grande com nota abaixo da média |
+| 4 | Acompanhar de perto os 20 vendedores grandes com nota abaixo de 3,5, com metas de prazo de envio | R$ 470 mil em vendas com atraso de 13,2% |
+| 5 | Criar uma ação de segunda compra (cupom ou frete grátis no pedido seguinte) | Só 3% dos clientes voltam; a receita depende quase toda de clientes novos |
+| 6 | Avaliar centros de distribuição ou frete subsidiado no Norte e no Nordeste | Frete acima de 24% do valor dos produtos em vários estados da região |
+| 7 | Destacar o parcelamento em produtos de maior valor | Ticket médio 3,3 vezes maior no crédito em 6x ou mais |
+| 8 | Investigar as avaliações de cama, mesa e banho | Categoria grande com nota abaixo da média |
 
 Essas recomendações partem de relações encontradas nos dados. Antes de aplicar, vale testar cada uma (por exemplo, com um teste A/B do aviso de atraso).
 
@@ -82,6 +84,7 @@ Cada pergunta tem uma consulta própria na pasta [`sql/`](sql):
 | [`05_recompra.sql`](sql/05_recompra.sql) | Os clientes voltam a comprar? | CTE, agrupamento em faixas |
 | [`06_pagamentos.sql`](sql/06_pagamentos.sql) | Como o cliente paga e o parcelamento acompanha pedidos maiores? | `arg_max`, `CASE` aninhado |
 | [`07_atraso_mensal.sql`](sql/07_atraso_mensal.sql) | O atraso é constante ou aparece em meses de pico? O prazo prometido é realista? | Mediana, diferença entre datas |
+| [`08_vendedores.sql`](sql/08_vendedores.sql) | A receita depende de poucos vendedores? Quanto dela está com vendedores mal avaliados? | Duas CTEs, faixas com `CASE` |
 
 Os resultados completos estão em [`resultados/`](resultados), em CSV.
 
@@ -101,7 +104,7 @@ Os resultados completos estão em [`resultados/`](resultados), em CSV.
 analise-comercial-ecommerce/
 ├── sql/
 │   ├── 00_tratamento.sql        # Limpeza e tabelas tratadas
-│   └── 01 a 07_*.sql            # Uma consulta por pergunta de negócio
+│   └── 01 a 08_*.sql            # Uma consulta por pergunta de negócio
 ├── src/
 │   ├── banco.py                 # Carrega os CSVs no DuckDB e aplica o tratamento
 │   ├── analise.py               # Executa as consultas e gera resultados e gráficos
@@ -194,7 +197,7 @@ O [roteiro](powerbi/roteiro.md) mostra como importar, criar o calendário, ligar
 python -m pytest -q testes
 ```
 
-Os 9 testes montam uma base com 5 pedidos e conferem: filtro de período e status, cálculo dos dias de atraso, escolha da avaliação mais recente, receita mensal e crescimento, categoria sem nome, nota por faixa de atraso, recompra, faixas de pagamento e atraso por mês.
+Os 10 testes montam uma base com 5 pedidos e conferem: filtro de período e status, cálculo dos dias de atraso, escolha da avaliação mais recente, receita mensal e crescimento, categoria sem nome, nota por faixa de atraso, recompra, faixas de pagamento, atraso por mês e faixas de vendedores.
 
 ## Limitações
 
