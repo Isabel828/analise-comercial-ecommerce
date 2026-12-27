@@ -110,3 +110,9 @@ def test_pagamento_parcelado(con):
     df = consultar(con, "06_pagamentos.sql").set_index("forma")
     assert df.loc["Crédito 6x ou mais", "ticket_medio"] == 150.0
     assert df.loc["Boleto", "pedidos"] == 1
+
+
+def test_atraso_mensal(con):
+    df = consultar(con, "07_atraso_mensal.sql")
+    assert df["atrasados_pct"].tolist() == [0.0, 50.0]
+    assert df["prazo_real_mediana"].tolist() == [5.0, 11.0]

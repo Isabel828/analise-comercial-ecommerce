@@ -18,6 +18,7 @@ CONSULTAS = {
     "estados": "04_estados.sql",
     "recompra": "05_recompra.sql",
     "pagamentos": "06_pagamentos.sql",
+    "atraso_mensal": "07_atraso_mensal.sql",
 }
 
 COR = "#1f4e63"
@@ -154,6 +155,29 @@ def grafico_estados(df) -> None:
     plt.close(fig)
 
 
+def grafico_atraso_mensal(df) -> None:
+    fig, ax = plt.subplots(figsize=(9, 4.2))
+    media = df["atrasados_pct"].mul(df["pedidos"]).sum() / df["pedidos"].sum()
+    cores = [COR_DESTAQUE if v > media * 1.5 else COR for v in df["atrasados_pct"]]
+    ax.bar(df["mes"], df["atrasados_pct"], width=20, color=cores)
+    for mes, valor in zip(df["mes"], df["atrasados_pct"]):
+        if valor > media * 1.5:
+            ax.text(mes, valor + 0.4, f"{valor:.1f}%".replace(".", ","), ha="center", fontsize=9,
+                    fontweight="bold", color=TEXTO)
+    ax.axhline(media, color=SECUNDARIO, linestyle="--", linewidth=1)
+    marcas = df["mes"].iloc[::2]
+    ax.set_xticks(marcas)
+    ax.set_xticklabels([mes_curto(m) for m in marcas])
+    ax.set_ylabel("Pedidos entregues com atraso (%)")
+    ax.grid(axis="y", color=GRADE, linewidth=0.8)
+    ax.set_axisbelow(True)
+    titulo(ax, "Atraso por mês de compra", "tracejado = média do período de " + f"{media:.1f}%".replace(".", ",")
+           + " · em laranja, acima de 1,5 vez a média")
+    fig.tight_layout()
+    fig.savefig(PASTA_GRAFICOS / "atraso_mensal.png")
+    plt.close(fig)
+
+
 def main() -> None:
     PASTA_RESULTADOS.mkdir(exist_ok=True)
     PASTA_GRAFICOS.mkdir(exist_ok=True)
@@ -165,6 +189,7 @@ def main() -> None:
     grafico_atraso(resultados["atraso_avaliacao"])
     grafico_categorias(resultados["categorias"])
     grafico_estados(resultados["estados"])
+    grafico_atraso_mensal(resultados["atraso_mensal"])
     print(f"Resultados salvos em {PASTA_RESULTADOS} e gráficos em {PASTA_GRAFICOS}")
 
 
