@@ -1,0 +1,5 @@
+dados/brutos/
+__pycache__/
+.pytest_cache/
+*.pbix.bak
+.venv/

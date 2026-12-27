@@ -1,0 +1,44 @@
+// Medidas do painel. Crie uma tabela vazia chamada "Medidas" e adicione cada uma.
+// Tabelas: fato_pedidos, fato_itens, dim_clientes, dim_vendedores, dCalendario.
+
+Receita = SUM ( fato_pedidos[receita] )
+
+Pedidos = DISTINCTCOUNT ( fato_pedidos[pedido_id] )
+
+Ticket Médio = DIVIDE ( [Receita], [Pedidos] )
+
+Frete sobre Receita % = DIVIDE ( SUM ( fato_pedidos[frete] ), [Receita] )
+
+Receita Mês Anterior =
+CALCULATE ( [Receita], DATEADD ( dCalendario[Data], -1, MONTH ) )
+
+Crescimento Mensal % =
+DIVIDE ( [Receita] - [Receita Mês Anterior], [Receita Mês Anterior] )
+
+Pedidos Atrasados % =
+DIVIDE (
+    CALCULATE ( [Pedidos], fato_pedidos[atrasado] = TRUE () ),
+    CALCULATE ( [Pedidos], NOT ISBLANK ( fato_pedidos[atrasado] ) )
+)
+
+Nota Média = AVERAGE ( fato_pedidos[nota] )
+
+Notas Baixas % =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( fato_pedidos ), fato_pedidos[nota] <= 2 ),
+    CALCULATE ( COUNTROWS ( fato_pedidos ), NOT ISBLANK ( fato_pedidos[nota] ) )
+)
+
+Clientes = DISTINCTCOUNT ( fato_pedidos[cliente_id] )
+
+Clientes com Recompra % =
+DIVIDE (
+    COUNTROWS ( FILTER ( VALUES ( fato_pedidos[cliente_id] ),
+        CALCULATE ( [Pedidos] ) > 1 ) ),
+    [Clientes]
+)
+
+Receita Itens = SUM ( fato_itens[preco] )
+
+Participação da Categoria % =
+DIVIDE ( [Receita Itens], CALCULATE ( [Receita Itens], ALL ( fato_itens[categoria] ) ) )
