@@ -19,6 +19,7 @@ CONSULTAS = {
     "recompra": "05_recompra.sql",
     "pagamentos": "06_pagamentos.sql",
     "atraso_mensal": "07_atraso_mensal.sql",
+    "vendedores": "08_vendedores.sql",
 }
 
 COR = "#1f4e63"
