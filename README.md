@@ -142,6 +142,12 @@ python -m src.analise
 python -m src.exportar_powerbi
 ```
 
+No Windows, os passos 2, 4 e 5 e os testes rodam de uma vez com:
+
+```bat
+executar.bat
+```
+
 ## Tratamento dos dados
 
 | Regra | Motivo |
